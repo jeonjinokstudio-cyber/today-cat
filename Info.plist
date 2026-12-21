@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>ko</string>
+	<key>CFBundleDisplayName</key>
+	<string>오늘 고양이 Open</string>
+	<key>CFBundleExecutable</key>
+	<string>TodayCat</string>
+	<key>CFBundleIconFile</key>
+	<string>TodayCat.icns</string>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.jeonjinokstudio-cyber.TodayCatOpen</string>
+	<key>CFBundleName</key>
+	<string>오늘 고양이 Open</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSMultipleInstancesProhibited</key>
+	<true/>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>오늘 일정과 다음 일정의 제목과 시간, 장소를 표시합니다. 일정은 수정하지 않습니다.</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>오늘 할 일을 읽고 직접 선택하신 미리 알림을 추가하거나 완료 상태를 바꿉니다.</string>
+</dict>
+</plist>

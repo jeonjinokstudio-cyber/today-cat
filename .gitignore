@@ -1,0 +1,17 @@
+.build/
+.DS_Store
+.swiftpm/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.app/
+*.dSYM/
+.env*
+*.pem
+*.key
+*.p12
+*.cer
+*.mobileprovision
+state.json
+hotkeys.json
+*.log
