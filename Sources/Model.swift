@@ -30,7 +30,9 @@ struct State: Codable, Equatable {
 }
 enum Screen { case health, day, sessions, hotkeys, preferences, projects, keys, appointment }
 @MainActor final class Model: ObservableObject {
-  @Published var health = Health()
+  // The status icon reads each sample directly. Visible views get a tick
+  // on every pulse and when opened. Avoid invalidating hidden views.
+  var health = Health()
   @Published private(set) var state: State
   @Published var now = Date()
   @Published var screen = Screen.day
