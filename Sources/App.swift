@@ -39,7 +39,8 @@ final class MenuPanel: NSPanel {
   var cpu: Double = 0
   let icon = CatStatus()
   var screensAsleep = false
-  var ticks = 0
+  private var clock: Timer?
+  private var elapsed = 0
   var monitor: Any?
   var lastIconPress = -Double.infinity
   var iconDismissed = -Double.infinity
@@ -116,10 +117,8 @@ final class MenuPanel: NSPanel {
     }
     installKeys()
     installMotion()
-    let clock = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
-      MainActor.assumeIsolated { self?.pulse() }
-    }
-    clock.tolerance = 0.24
+    model.runningChanged = { [weak self] in self?.scheduleClock() }
+    scheduleClock()
     NotificationCenter.default.addObserver(
       self, selector: #selector(changed), name: .EKEventStoreChanged, object: nil)
     NSWorkspace.shared.notificationCenter.addObserver(
@@ -137,21 +136,36 @@ final class MenuPanel: NSPanel {
       if self.panel.isVisible { self.model.refresh() }
     }
   }
-  func pulse() {
-    ticks += 1
-    if panel.isVisible || work?.isVisible == true
-      || (model.state.deadline != nil && (ticks % 5 == 0 || model.state.deadline! <= Date()))
-    {
-      model.tick()
+  private var showingUI: Bool { panel.isVisible || work?.isVisible == true }
+
+  // Hidden and paused, the next scheduled job is the three-second health sample.
+  func scheduleClock() {
+    let interval: TimeInterval = showingUI || model.state.deadline != nil ? 1 : 3
+    guard clock?.timeInterval != interval else { return }
+    clock?.invalidate()
+    let timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
+      MainActor.assumeIsolated { self?.pulse(seconds: Int(interval)) }
     }
+    timer.tolerance = 0.24
+    clock = timer
+  }
+
+  func pulse(seconds: Int) {
+    let before = elapsed
+    elapsed += seconds
+    // Check crossed boundaries even when the cadence changes mid-minute.
+    let minute = elapsed / 60 != before / 60
+    let due = model.state.deadline.map { elapsed / 5 != before / 5 || $0 <= Date() } ?? false
+    if showingUI || due { model.tick() }
     if alarm.visible && model.state.deadline != nil { alarm.dismiss() }
-    if ticks % 60 == 0 && (panel.isVisible || work?.isVisible == true) { model.refresh() }
-    if ticks % 3 == 0 && !screensAsleep {
+    if minute && showingUI { model.refresh() }
+    if elapsed / 3 != before / 3 && !screensAsleep {
       let pct = sampler.sample()
       if let pct { cpu = pct }
-      measure(pct, disk: ticks % 60 == 0)
+      measure(pct, disk: minute)
     }
     updateMotion()
+    scheduleClock()
   }
   func measure(_ pct: Double?, disk: Bool) {
     model.health.sample(pct, disk: disk)
@@ -208,7 +222,7 @@ final class MenuPanel: NSPanel {
     guard let button = item.button, let screen = button.window?.screen ?? NSScreen.main else {
       return
     }
-    measure(ticks >= 3 ? cpu : nil, disk: true)
+    measure(elapsed >= 3 ? cpu : nil, disk: true)
     updateMotion()
     model.tick()
     model.refresh()
@@ -218,6 +232,7 @@ final class MenuPanel: NSPanel {
     panel.setFrameOrigin(NSPoint(x: x.rounded(), y: max(area.minY, area.maxY - 528)))
     NSApp.activate(ignoringOtherApps: true)
     panel.makeKeyAndOrderFront(nil)
+    scheduleClock()
     watchPointer()
   }
   func dismissOnBlur() {

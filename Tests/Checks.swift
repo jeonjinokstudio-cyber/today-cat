@@ -46,6 +46,8 @@ import AppKit
     #endif
 
     precondition(model.left == 1500 && Phase.short.length == 300 && Phase.long.length == 900)
+    var running: [Bool] = []
+    model.runningChanged = { [unowned model] in running.append(model.state.deadline != nil) }
     model.startPause()
     let end = model.state.deadline!
     #if TESTING
@@ -57,6 +59,7 @@ import AppKit
     model.startPause()
     precondition(model.state.deadline != nil)
     model.reset()
+    precondition(running == [true, false, true, false])
     precondition(model.state.deadline == nil && model.left == 1500)
     model.skip()
     precondition(model.phase == .short && model.records.isEmpty)

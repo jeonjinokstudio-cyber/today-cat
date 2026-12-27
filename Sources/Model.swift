@@ -72,6 +72,7 @@ enum Screen { case health, day, sessions, hotkeys, preferences, projects, keys, 
   var close: () -> Void = {}
   /// Called when a running segment reaches its end: (ended, next, end time).
   var finished: (Phase, Phase, Date) -> Void = { _, _, _ in }
+  var runningChanged: () -> Void = {}
   let file: URL
   private var broken = false
   private let events = EKEventStore()
@@ -104,7 +105,9 @@ enum Screen { case health, day, sessions, hotkeys, preferences, projects, keys, 
         at: file.deletingLastPathComponent(), withIntermediateDirectories: true,
         attributes: [.posixPermissions: 0o700])
       try JSONEncoder().encode(copy).write(to: file, options: .atomic)
+      let changed = (state.deadline == nil) != (copy.deadline == nil)
       state = copy
+      if changed { runningChanged() }
       return true
     } catch {
       message = "저장하지 못했습니다. 폴더 권한과 여유 공간을 확인하세요."
