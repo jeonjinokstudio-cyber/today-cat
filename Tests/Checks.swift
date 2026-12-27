@@ -5,6 +5,15 @@ import AppKit
     let root = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
     let state = root.appendingPathComponent("state.json")
     let model = Model(file: state)
+    // A sample stays readable without waking hidden SwiftUI subscribers.
+    var changes = 0
+    let observation = model.objectWillChange.sink { changes += 1 }
+    model.health.cpu = 37
+    precondition(changes == 0 && model.health.cpu == 37)
+    model.tick()
+    precondition(changes > 0)
+    observation.cancel()
+
     if Phase.trial != nil {
       model.reset()
       model.startPause()
