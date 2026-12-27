@@ -22,6 +22,7 @@ import SwiftUI
     model.refresh()
     NSApp.activate(ignoringOtherApps: true)
     work?.makeKeyAndOrderFront(nil)
+    scheduleClock()
   }
   func shortcut(_ e: NSEvent) -> Bool {
     let m = model
